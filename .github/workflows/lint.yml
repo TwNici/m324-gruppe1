@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: Lint
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24 # lts
+          cache: "npm"
+          cache-dependency-path: app/package-lock.json
+      - name: Install Dependencies
+        working-directory: app
+        run: npm ci
+      - name: Lint
+        run: npx --prefix app oxlint --format github app
