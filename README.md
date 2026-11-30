@@ -15,6 +15,8 @@ Unser Taschenrechner beherrscht die vier Grundrechenarten:
 Zusätzlich lassen sich Quadratwurzeln ziehen sowie Zahlen quadrieren (x²) oder mit einem beliebigen Exponenten potenzieren (x^y).
 Fakultät ist ebenfalls eine Option.
 
+Einige dieser Funktionen liegen hinter einem Abo-Modell. Zusätzlich wird vor anzeigen eines Resultates, eine Zahlung via Stripe benötigt.
+
 ## Inspiration
 Als Vorbilder dienten uns zwei sehr unterschiedliche Firmen: 
 EA Sports, weil sie praktisch jede Funktion hinter einer Paywall verstecken, und Desmos, weil sie mathematische Formeln in einer übersichtlichen grafischen Oberfläche darstellen.
