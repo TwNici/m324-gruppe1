@@ -5,6 +5,11 @@
 cd app && npm install && npm run dev
 ```
 
+## Lint
+```
+cd app && npm run lint
+```
+
 ## Funktionen
 Unser Taschenrechner beherrscht die vier Grundrechenarten: 
 - Addition 
