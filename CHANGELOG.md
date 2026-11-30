@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0](https://github.com/TwNici/m324-gruppe1/compare/v1.0.0...v1.1.0) (2026-11-30)
+
+
+### Features
+
+* **calc:** [#26](https://github.com/TwNici/m324-gruppe1/issues/26) Added factorial function ([6e969f7](https://github.com/TwNici/m324-gruppe1/commit/6e969f7edcf918bf2ae80ed900f2d928f6b17c50))
+* **calc:** [#26](https://github.com/TwNici/m324-gruppe1/issues/26) Added factorial function ([b14d466](https://github.com/TwNici/m324-gruppe1/commit/b14d4668fcff7f0dcd4278e46f4f3b05579d2b71))
+
 ## 1.0.0 (2026-11-30)
 
 
