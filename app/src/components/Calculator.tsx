@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
 import { calculate, type Operator } from "../calculator.ts";
+import {
+  getPlans,
+  isPaymentSuccessful,
+  startCheckout,
+  type Plan as UpgradePlan,
+} from "../services/stripe.service.ts";
 import "./Calculator.css";
 
 type Plan = "free" | "premium" | "ultra";
@@ -61,6 +67,11 @@ function Calculator({ plan }: { plan: Plan }) {
   const [currentInput, setCurrentInput] = useState("");
   const [result, setResult] = useState("0");
   const [lastExpression, setLastExpression] = useState<string | null>(null);
+  const [upgradePlans, setUpgradePlans] = useState<UpgradePlan[]>([]);
+
+  useEffect(() => {
+    getPlans().then(setUpgradePlans);
+  }, []);
 
   const isFreeUser = plan === "free";
   const isUltraUser = plan === "ultra";
@@ -166,7 +177,18 @@ function Calculator({ plan }: { plan: Plan }) {
         <button disabled={!isUltraUser} onClick={() => setActiveTab("graph")}>
           Graph {!isUltraUser && "🔒"}
         </button>
+        {isFreeUser &&
+          upgradePlans.map((upgradePlan) => (
+            <button
+              key={upgradePlan.priceId}
+              onClick={() => startCheckout(upgradePlan.priceId)}
+            >
+              Upgrade {upgradePlan.name}
+            </button>
+          ))}
       </nav>
+
+      {isPaymentSuccessful() && <p>Payment successful!</p>}
 
       {activeTab === "graph" && <p>Graph</p>}
 
