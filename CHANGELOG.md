@@ -1,0 +1,22 @@
+# Changelog
+
+## 1.0.0 (2026-11-30)
+
+
+### Features
+
+* add example environment variables for Stripe integration ([c7f20e4](https://github.com/TwNici/m324-gruppe1/commit/c7f20e47d9c53eafda8500d1eade43aaf9884080))
+* add example environment variables for Stripe integration ([e9e6101](https://github.com/TwNici/m324-gruppe1/commit/e9e6101cc0d36d480e689dfa9cff6e6c9324be57))
+* **calc:** [#14](https://github.com/TwNici/m324-gruppe1/issues/14) Added calculate function for basic operations ([b5bf693](https://github.com/TwNici/m324-gruppe1/commit/b5bf693adcc9eef139d3c505927dd6cc8b34a98e))
+* **calc:** [#14](https://github.com/TwNici/m324-gruppe1/issues/14) Added calculate function for basic operations ([9c7f211](https://github.com/TwNici/m324-gruppe1/commit/9c7f2116e784210d3f9bf7600bac3990612674e6))
+* **calc:** [#23](https://github.com/TwNici/m324-gruppe1/issues/23) Added root and power functions ([3c09876](https://github.com/TwNici/m324-gruppe1/commit/3c09876fa63e51681a9a97954fad224c49b016c8))
+* **calc:** [#23](https://github.com/TwNici/m324-gruppe1/issues/23) Added root and power functions ([b7b37c3](https://github.com/TwNici/m324-gruppe1/commit/b7b37c38e0c99e1fc636e57283061f19bc7647c3))
+* **Setup:** [#32](https://github.com/TwNici/m324-gruppe1/issues/32) Added Start Anleitung to README.md ([38e95b1](https://github.com/TwNici/m324-gruppe1/commit/38e95b1b46a20d629e446383fbc1ab630a72a84d))
+* **Setup:** [#32](https://github.com/TwNici/m324-gruppe1/issues/32) Update Start Anleitung ([79e2cfb](https://github.com/TwNici/m324-gruppe1/commit/79e2cfbd1a90b6d2727114f3e773da8f1b6df29a))
+* **Setup:** [#32](https://github.com/TwNici/m324-gruppe1/issues/32) Update Start Anleitung ([7236748](https://github.com/TwNici/m324-gruppe1/commit/72367482e38e3169336ff15a87621ced5d4d0c07))
+* **setup:** [#33](https://github.com/TwNici/m324-gruppe1/issues/33) Added React Vite template ([0c936cf](https://github.com/TwNici/m324-gruppe1/commit/0c936cfbfdcb94211864c334edf291f1a6c0e910))
+* **Setup:** [#33](https://github.com/TwNici/m324-gruppe1/issues/33) Swapped from jsx to tsx ([2c706e7](https://github.com/TwNici/m324-gruppe1/commit/2c706e77d0bdcd5e8c3199e57ac78bccab1b2128))
+* **stripe:** [#20](https://github.com/TwNici/m324-gruppe1/issues/20) Added Stripe checkout endpoints and upgrade buttons ([a64af2b](https://github.com/TwNici/m324-gruppe1/commit/a64af2b2d3ea250b5a45ba2150f7ecdd5f48ce22))
+* **stripe:** [#20](https://github.com/TwNici/m324-gruppe1/issues/20) Added Stripe checkout endpoints and upgrade buttons ([d558b93](https://github.com/TwNici/m324-gruppe1/commit/d558b936f802dc128c29794271daaaa921396cbc))
+* **ui:** [#27](https://github.com/TwNici/m324-gruppe1/issues/27) Added basic calculator UI ([beafc64](https://github.com/TwNici/m324-gruppe1/commit/beafc646d001c8c6b016ae53d52301d478ab7b1a))
+* **ui:** [#27](https://github.com/TwNici/m324-gruppe1/issues/27) Added basic calculator UI ([3a35094](https://github.com/TwNici/m324-gruppe1/commit/3a35094651efa2c1424a10a19178411e1e01e2b0))
