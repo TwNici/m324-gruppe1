@@ -31,3 +31,14 @@ export function root(x: number, degree: number): number {
   }
   return round(Math.sign(x) * Math.abs(x) ** (1 / degree))
 }
+
+export function factorial(n: number): number {
+  if (n < 0 || !Number.isInteger(n)) {
+    throw new Error('Invalid input')
+  }
+  let result = 1
+  for (let i = 2; i <= n; i++) {
+    result *= i
+  }
+  return result
+}
