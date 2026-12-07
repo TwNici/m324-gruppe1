@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { calculate, type Operator } from "../calculator.ts";
+import { addEntry, loadHistory, saveHistory, type HistoryEntry } from "../history.ts";
 import {
   getPlans,
   isPaymentSuccessful,
   startCheckout,
   type Plan as UpgradePlan,
 } from "../services/stripe.service.ts";
+import History from "./History.tsx";
 import "./Calculator.css";
 
 type Plan = "free" | "premium" | "ultra";
@@ -68,6 +70,7 @@ function Calculator({ plan }: { plan: Plan }) {
   const [result, setResult] = useState("0");
   const [lastExpression, setLastExpression] = useState<string | null>(null);
   const [upgradePlans, setUpgradePlans] = useState<UpgradePlan[]>([]);
+  const [history, setHistory] = useState<HistoryEntry[]>(loadHistory);
 
   useEffect(() => {
     getPlans().then(setUpgradePlans);
@@ -117,12 +120,14 @@ function Calculator({ plan }: { plan: Plan }) {
     }
 
     const secondNumber = Number(currentInput);
-    setLastExpression(`${firstNumber} ${operator} ${secondNumber}`);
+    const expression = `${firstNumber} ${operator} ${secondNumber}`;
+    setLastExpression(expression);
 
     try {
       const answer = calculate(firstNumber, operator, secondNumber);
       setResult(String(answer));
       setFirstNumber(answer);
+      updateHistory(addEntry(history, { expression, result: String(answer) }));
     } catch (error) {
       setResult(error instanceof Error ? error.message : "Error");
       setFirstNumber(null);
@@ -130,6 +135,19 @@ function Calculator({ plan }: { plan: Plan }) {
 
     setOperator(null);
     setCurrentInput("");
+  }
+
+  function updateHistory(entries: HistoryEntry[]) {
+    setHistory(entries);
+    saveHistory(entries);
+  }
+
+  function loadNumber(value: string) {
+    if (operator === null) {
+      setFirstNumber(null);
+    }
+    setCurrentInput(value);
+    setLastExpression(null);
   }
 
   function pressBackspace() {
@@ -222,9 +240,7 @@ function Calculator({ plan }: { plan: Plan }) {
             ))}
           </div>
 
-          <section className="history">
-            <h3>History</h3>
-          </section>
+          <History entries={history} onSelect={loadNumber} onClear={() => updateHistory([])} />
         </>
       )}
     </main>
