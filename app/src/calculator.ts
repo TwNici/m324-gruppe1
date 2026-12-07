@@ -42,3 +42,22 @@ export function factorial(n: number): number {
   }
   return result
 }
+
+function toRadians(degrees: number): number {
+  return (degrees * Math.PI) / 180
+}
+
+export function sin(degrees: number): number {
+  return round(Math.sin(toRadians(degrees)))
+}
+
+export function cos(degrees: number): number {
+  return round(Math.cos(toRadians(degrees)))
+}
+
+export function tan(degrees: number): number {
+  if (cos(degrees) === 0) {
+    throw new Error('Undefined')
+  }
+  return round(Math.tan(toRadians(degrees)))
+}
