@@ -20,3 +20,12 @@ export function register(email: string, password: string): Promise<User> {
 export function login(email: string, password: string): Promise<User> {
   return postAuth('/login', email, password)
 }
+
+export async function logout(): Promise<void> {
+  await fetch("/api/auth/logout", { method: "POST" });
+}
+
+export async function getCurrentUser(): Promise<User | null> {
+  const response = await fetch("/api/auth/me");
+  return response.ok ? response.json() : null;
+}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Calculator from './components/Calculator.tsx'
 import LoginPage from './components/LoginPage.tsx'
 import RegisterPage from './components/RegisterPage.tsx'
-import type { User } from './services/auth.service.ts'
+import { getCurrentUser, logout, type User } from './services/auth.service.ts'
 import './App.css'
 
 type Page = 'calculator' | 'login' | 'register'
@@ -17,6 +17,10 @@ function App() {
   const [user, setUser] = useState<User | null>(null)
 
   useEffect(() => {
+    getCurrentUser().then(setUser)
+  }, [])
+
+  useEffect(() => {
     const handleHashChange = () => setPage(pageFromHash())
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
@@ -25,6 +29,11 @@ function App() {
   function handleLogin(loggedInUser: User) {
     setUser(loggedInUser)
     window.location.hash = ''
+  }
+
+  async function handleLogout() {
+    await logout()
+    setUser(null)
   }
 
   if (page === 'login') {
@@ -38,7 +47,15 @@ function App() {
 
   return (
     <>
-      <header className="account">{user ? user.email : <a href="#login">Login</a>}</header>
+      <header className="account">
+        {user ? (
+          <>
+            {user.email} <button onClick={handleLogout}>Logout</button>
+          </>
+        ) : (
+          <a href="#login">Login</a>
+        )}
+      </header>
       <Calculator plan={plan} />
     </>
   )

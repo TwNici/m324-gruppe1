@@ -5,6 +5,12 @@
 cd app && npm install && npm run dev
 ```
 
+## Stripe Webhook lokal
+```
+stripe listen --forward-to localhost:5173/api/stripe/webhook
+```
+Das angezeigte `whsec_…` als `STRIPE_WEBHOOK_SECRET` in `.env` eintragen und App neu starten · Nach einer Zahlung bekommt das Konto mit der Checkout-E-Mail den gekauften Plan
+
 ## Lint
 ```
 cd app && npm run lint

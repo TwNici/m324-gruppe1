@@ -3,7 +3,9 @@ import { defineConfig } from 'vite'
 import { authPlugin } from './server/auth.server.ts'
 import { stripePlugin } from './server/stripe.server.ts'
 
+const USERS_FILE = 'data/users.json'
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), stripePlugin('..'), authPlugin('data/users.json')],
+  plugins: [react(), stripePlugin('..', USERS_FILE), authPlugin(USERS_FILE)],
 })
