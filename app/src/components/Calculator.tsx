@@ -33,6 +33,10 @@ const KEYPAD_BUTTONS = [
 
 const SCIENTIFIC_BUTTONS = ['sin', 'cos', 'tan', '√', 'x²', 'xʸ', 'ʸ√x', 'x!', 'RAD/DEG']
 
+function requiredPlanFor(button: string): Plan {
+  return SCIENTIFIC_BUTTONS.includes(button) ? 'premium' : 'free'
+}
+
 const OPERATORS: Operator[] = ['+', '-', '×', '÷']
 
 const KEYBOARD_TO_BUTTON: Record<string, string> = {
@@ -150,7 +154,10 @@ function Calculator({ plan }: { plan: Plan }) {
   }
 
   function pressButton(button: string) {
-    if (button === 'C') {
+    const buttonPlan = requiredPlanFor(button)
+    if (!hasAccess(plan, buttonPlan)) {
+      setRequiredPlan(buttonPlan)
+    } else if (button === 'C') {
       clear()
     } else if (button === '=') {
       pressEquals()
@@ -220,10 +227,7 @@ function Calculator({ plan }: { plan: Plan }) {
             <summary>Scientific</summary>
             <div className="grid">
               {SCIENTIFIC_BUTTONS.map((button) => (
-                <button
-                  key={button}
-                  onClick={() => isScientificLocked && setRequiredPlan('premium')}
-                >
+                <button key={button} onClick={() => pressButton(button)}>
                   {button} {isScientificLocked && '🔒'}
                 </button>
               ))}
