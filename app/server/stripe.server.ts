@@ -1,8 +1,22 @@
+import { createHmac, timingSafeEqual } from 'node:crypto'
+import type { IncomingMessage } from 'node:http'
 import { loadEnv, type Connect, type Plugin } from 'vite'
+import { updateUserPlan } from './auth.server.ts'
 
 export type Plan = { name: string; priceId: string }
 
 type StripeProduct = { name: string; default_price: { id: string; unit_amount: number } | null }
+
+type CheckoutSession = {
+  payment_status: string
+  metadata: { plan?: string } | null
+  customer_details: { email: string | null } | null
+}
+
+type StripeEvent = { type: string; data: { object: CheckoutSession } }
+
+const SIGNATURE_TOLERANCE_SECONDS = 300
+const PAYMENT_EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded']
 
 async function stripeRequest<T>(secretKey: string, path: string, body?: URLSearchParams): Promise<T> {
   const response = await fetch(`https://api.stripe.com/v1${path}`, {
@@ -29,6 +43,15 @@ async function listPlans(secretKey: string): Promise<Plan[]> {
 }
 
 async function createCheckoutSession(secretKey: string, priceId: string, origin: string): Promise<string> {
+  const price = await stripeRequest<{ product: { metadata: { plan?: string } } }>(
+    secretKey,
+    `/prices/${encodeURIComponent(priceId)}?expand[]=product`,
+  )
+  const plan = price.product.metadata.plan
+  if (!plan) {
+    throw new Error('Product has no plan')
+  }
+
   const session = await stripeRequest<{ url: string }>(
     secretKey,
     '/checkout/sessions',
@@ -36,6 +59,7 @@ async function createCheckoutSession(secretKey: string, priceId: string, origin:
       mode: 'subscription',
       'line_items[0][price]': priceId,
       'line_items[0][quantity]': '1',
+      'metadata[plan]': plan,
       success_url: `${origin}/?payment=success`,
       cancel_url: `${origin}/`,
     }),
@@ -43,13 +67,60 @@ async function createCheckoutSession(secretKey: string, priceId: string, origin:
   return session.url
 }
 
-export function stripePlugin(envDir: string): Plugin {
+function isValidSignature(payload: string, signatureHeader: string, webhookSecret: string): boolean {
+  const parts = new URLSearchParams(signatureHeader.replaceAll(',', '&'))
+  const timestamp = parts.get('t') ?? ''
+  const ageInSeconds = Date.now() / 1000 - Number(timestamp)
+  if (!webhookSecret || !timestamp || !(Math.abs(ageInSeconds) <= SIGNATURE_TOLERANCE_SECONDS)) {
+    return false
+  }
+
+  const expected = createHmac('sha256', webhookSecret).update(`${timestamp}.${payload}`).digest()
+  return parts.getAll('v1').some((signature) => {
+    const received = Buffer.from(signature, 'hex')
+    return received.length === expected.length && timingSafeEqual(received, expected)
+  })
+}
+
+async function readBody(req: IncomingMessage): Promise<string> {
+  const chunks: Buffer[] = []
+  for await (const chunk of req) {
+    chunks.push(chunk)
+  }
+  return Buffer.concat(chunks).toString()
+}
+
+async function handleWebhook(req: IncomingMessage, webhookSecret: string, usersFile: string) {
+  const payload = await readBody(req)
+  const signature = req.headers['stripe-signature']
+  if (typeof signature !== 'string' || !isValidSignature(payload, signature, webhookSecret)) {
+    throw new Error('Invalid signature')
+  }
+
+  const event = JSON.parse(payload) as StripeEvent
+  const session = event.data.object
+  const email = session.customer_details?.email
+  const plan = session.metadata?.plan
+  if (!PAYMENT_EVENTS.includes(event.type) || session.payment_status !== 'paid' || !email || !plan) {
+    return
+  }
+  if (!updateUserPlan(usersFile, email, plan)) {
+    console.warn(`Stripe webhook: no account for ${email}`)
+  }
+}
+
+export function stripePlugin(envDir: string, usersFile: string): Plugin {
   let secretKey = ''
+  let webhookSecret = ''
 
   const handler: Connect.NextHandleFunction = async (req, res, next) => {
     const url = new URL(req.url ?? '', 'http://localhost')
     try {
-      if (url.pathname === '/plans') {
+      if (url.pathname === '/webhook' && req.method === 'POST') {
+        await handleWebhook(req, webhookSecret, usersFile)
+        res.setHeader('Content-Type', 'application/json')
+        res.end(JSON.stringify({ received: true }))
+      } else if (url.pathname === '/plans') {
         res.setHeader('Content-Type', 'application/json')
         res.end(JSON.stringify(await listPlans(secretKey)))
       } else if (url.pathname === '/checkout') {
@@ -68,7 +139,9 @@ export function stripePlugin(envDir: string): Plugin {
   return {
     name: 'stripe',
     configResolved: (config) => {
-      secretKey = loadEnv(config.mode, envDir, 'STRIPE_').STRIPE_SECRET_KEY
+      const env = loadEnv(config.mode, envDir, 'STRIPE_')
+      secretKey = env.STRIPE_SECRET_KEY
+      webhookSecret = env.STRIPE_WEBHOOK_SECRET
     },
     configureServer: (server) => void server.middlewares.use('/api/stripe', handler),
     configurePreviewServer: (server) => void server.middlewares.use('/api/stripe', handler),
