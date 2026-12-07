@@ -16,6 +16,12 @@ Das angezeigte `whsec_…` als `STRIPE_WEBHOOK_SECRET` in `.env` eintragen und A
 cd app && npm run lint
 ```
 
+## Format
+```
+cd app && npm run format:check
+cd app && npm run format
+```
+
 ## Docker
 ```
 docker build -t blayt ./app

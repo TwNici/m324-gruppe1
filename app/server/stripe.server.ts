@@ -18,7 +18,11 @@ type StripeEvent = { type: string; data: { object: CheckoutSession } }
 const SIGNATURE_TOLERANCE_SECONDS = 300
 const PAYMENT_EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded']
 
-async function stripeRequest<T>(secretKey: string, path: string, body?: URLSearchParams): Promise<T> {
+async function stripeRequest<T>(
+  secretKey: string,
+  path: string,
+  body?: URLSearchParams,
+): Promise<T> {
   const response = await fetch(`https://api.stripe.com/v1${path}`, {
     method: body ? 'POST' : 'GET',
     headers: { Authorization: `Bearer ${secretKey}` },
@@ -42,7 +46,11 @@ async function listPlans(secretKey: string): Promise<Plan[]> {
     .map((product) => ({ name: product.name, priceId: product.default_price!.id }))
 }
 
-async function createCheckoutSession(secretKey: string, priceId: string, origin: string): Promise<string> {
+async function createCheckoutSession(
+  secretKey: string,
+  priceId: string,
+  origin: string,
+): Promise<string> {
   const price = await stripeRequest<{ product: { metadata: { plan?: string } } }>(
     secretKey,
     `/prices/${encodeURIComponent(priceId)}?expand[]=product`,
@@ -67,7 +75,11 @@ async function createCheckoutSession(secretKey: string, priceId: string, origin:
   return session.url
 }
 
-function isValidSignature(payload: string, signatureHeader: string, webhookSecret: string): boolean {
+function isValidSignature(
+  payload: string,
+  signatureHeader: string,
+  webhookSecret: string,
+): boolean {
   const parts = new URLSearchParams(signatureHeader.replaceAll(',', '&'))
   const timestamp = parts.get('t') ?? ''
   const ageInSeconds = Date.now() / 1000 - Number(timestamp)
@@ -101,7 +113,12 @@ async function handleWebhook(req: IncomingMessage, webhookSecret: string, usersF
   const session = event.data.object
   const email = session.customer_details?.email
   const plan = session.metadata?.plan
-  if (!PAYMENT_EVENTS.includes(event.type) || session.payment_status !== 'paid' || !email || !plan) {
+  if (
+    !PAYMENT_EVENTS.includes(event.type) ||
+    session.payment_status !== 'paid' ||
+    !email ||
+    !plan
+  ) {
     return
   }
   if (!updateUserPlan(usersFile, email, plan)) {
@@ -125,7 +142,11 @@ export function stripePlugin(envDir: string, usersFile: string): Plugin {
         res.end(JSON.stringify(await listPlans(secretKey)))
       } else if (url.pathname === '/checkout') {
         const priceId = url.searchParams.get('price') ?? ''
-        const checkoutUrl = await createCheckoutSession(secretKey, priceId, `http://${req.headers.host}`)
+        const checkoutUrl = await createCheckoutSession(
+          secretKey,
+          priceId,
+          `http://${req.headers.host}`,
+        )
         res.writeHead(303, { Location: checkoutUrl }).end()
       } else {
         next()

@@ -1,10 +1,10 @@
-import type { HistoryEntry } from "../history.ts";
+import type { HistoryEntry } from '../history.ts'
 
 type HistoryProps = {
-  entries: HistoryEntry[];
-  onSelect: (result: string) => void;
-  onClear: () => void;
-};
+  entries: HistoryEntry[]
+  onSelect: (result: string) => void
+  onClear: () => void
+}
 
 function History({ entries, onSelect, onClear }: HistoryProps) {
   return (
@@ -27,7 +27,7 @@ function History({ entries, onSelect, onClear }: HistoryProps) {
         </>
       )}
     </section>
-  );
+  )
 }
 
-export default History;
+export default History
