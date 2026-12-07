@@ -46,7 +46,20 @@ async function listPlans(secretKey: string): Promise<Plan[]> {
     .map((product) => ({ name: product.name, priceId: product.default_price!.id, plan: product.metadata.plan! }))
 }
 
-async function createCheckoutSession(secretKey: string, priceId: string, origin: string): Promise<string> {
+async function getLoggedInEmail(req: IncomingMessage): Promise<string | null> {
+  const response = await fetch(`http://localhost:${req.socket.localPort}/api/auth/me`, {
+    headers: { cookie: req.headers.cookie ?? '' },
+  })
+  const user = (await response.json().catch(() => null)) as { email?: string } | null
+  return response.ok && user?.email ? user.email : null
+}
+
+async function createCheckoutSession(
+  secretKey: string,
+  priceId: string,
+  email: string,
+  origin: string,
+): Promise<string> {
   const price = await stripeRequest<{ product: { metadata: { plan?: string } } }>(
     secretKey,
     `/prices/${encodeURIComponent(priceId)}?expand[]=product`,
@@ -64,6 +77,7 @@ async function createCheckoutSession(secretKey: string, priceId: string, origin:
       'line_items[0][price]': priceId,
       'line_items[0][quantity]': '1',
       'metadata[plan]': plan,
+      customer_email: email,
       success_url: `${origin}/?payment=success`,
       cancel_url: `${origin}/`,
     }),
@@ -128,9 +142,12 @@ export function stripePlugin(envDir: string, usersFile: string): Plugin {
         res.setHeader('Content-Type', 'application/json')
         res.end(JSON.stringify(await listPlans(secretKey)))
       } else if (url.pathname === '/checkout') {
+        const email = await getLoggedInEmail(req)
         const priceId = url.searchParams.get('price') ?? ''
-        const checkoutUrl = await createCheckoutSession(secretKey, priceId, `http://${req.headers.host}`)
-        res.writeHead(303, { Location: checkoutUrl }).end()
+        const location = email
+          ? await createCheckoutSession(secretKey, priceId, email, `http://${req.headers.host}`)
+          : '/#login'
+        res.writeHead(303, { Location: location }).end()
       } else {
         next()
       }
