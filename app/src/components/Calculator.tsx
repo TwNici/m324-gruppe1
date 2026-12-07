@@ -1,214 +1,193 @@
-import { useEffect, useState } from "react";
-import { calculate, type Operator } from "../calculator.ts";
-import { addEntry, loadHistory, saveHistory, type HistoryEntry } from "../history.ts";
+import { useEffect, useState } from 'react'
+import { calculate, type Operator } from '../calculator.ts'
+import { addEntry, loadHistory, saveHistory, type HistoryEntry } from '../history.ts'
 import {
   getPlans,
   isPaymentSuccessful,
   startCheckout,
   type Plan as UpgradePlan,
-} from "../services/stripe.service.ts";
-import { hasAccess, PLAN_NAMES, toPlan, type Plan } from "../plan.ts";
-import History from "./History.tsx";
-import "./Calculator.css";
+} from '../services/stripe.service.ts'
+import { hasAccess, PLAN_NAMES, toPlan, type Plan } from '../plan.ts'
+import History from './History.tsx'
+import './Calculator.css'
 
 const KEYPAD_BUTTONS = [
-  "7",
-  "8",
-  "9",
-  "÷",
-  "4",
-  "5",
-  "6",
-  "×",
-  "1",
-  "2",
-  "3",
-  "-",
-  "0",
-  ".",
-  "C",
-  "+",
-  "=",
-];
+  '7',
+  '8',
+  '9',
+  '÷',
+  '4',
+  '5',
+  '6',
+  '×',
+  '1',
+  '2',
+  '3',
+  '-',
+  '0',
+  '.',
+  'C',
+  '+',
+  '=',
+]
 
-const SCIENTIFIC_BUTTONS = [
-  "sin",
-  "cos",
-  "tan",
-  "√",
-  "x²",
-  "xʸ",
-  "ʸ√x",
-  "x!",
-  "RAD/DEG",
-];
+const SCIENTIFIC_BUTTONS = ['sin', 'cos', 'tan', '√', 'x²', 'xʸ', 'ʸ√x', 'x!', 'RAD/DEG']
 
-const OPERATORS: Operator[] = ["+", "-", "×", "÷"];
+const OPERATORS: Operator[] = ['+', '-', '×', '÷']
 
 const KEYBOARD_TO_BUTTON: Record<string, string> = {
-  "*": "×",
-  "/": "÷",
-  Enter: "=",
-  Escape: "C",
-};
+  '*': '×',
+  '/': '÷',
+  Enter: '=',
+  Escape: 'C',
+}
 
 function isOperator(button: string): button is Operator {
-  return OPERATORS.includes(button as Operator);
+  return OPERATORS.includes(button as Operator)
 }
 
 function Calculator({ plan }: { plan: Plan }) {
-  const [activeTab, setActiveTab] = useState<"calculator" | "graph">(
-    "calculator",
-  );
+  const [activeTab, setActiveTab] = useState<'calculator' | 'graph'>('calculator')
 
-  const [firstNumber, setFirstNumber] = useState<number | null>(null);
-  const [operator, setOperator] = useState<Operator | null>(null);
-  const [currentInput, setCurrentInput] = useState("");
-  const [result, setResult] = useState("0");
-  const [lastExpression, setLastExpression] = useState<string | null>(null);
-  const [upgradePlans, setUpgradePlans] = useState<UpgradePlan[]>([]);
-  const [history, setHistory] = useState<HistoryEntry[]>(loadHistory);
-  const [requiredPlan, setRequiredPlan] = useState<Plan | null>(null);
+  const [firstNumber, setFirstNumber] = useState<number | null>(null)
+  const [operator, setOperator] = useState<Operator | null>(null)
+  const [currentInput, setCurrentInput] = useState('')
+  const [result, setResult] = useState('0')
+  const [lastExpression, setLastExpression] = useState<string | null>(null)
+  const [upgradePlans, setUpgradePlans] = useState<UpgradePlan[]>([])
+  const [history, setHistory] = useState<HistoryEntry[]>(loadHistory)
+  const [requiredPlan, setRequiredPlan] = useState<Plan | null>(null)
 
   useEffect(() => {
-    getPlans().then(setUpgradePlans);
-  }, []);
+    getPlans().then(setUpgradePlans)
+  }, [])
 
   const availableUpgradePlans = upgradePlans.filter(
     (upgradePlan) => !hasAccess(plan, toPlan(upgradePlan.plan)),
-  );
-  const isScientificLocked = !hasAccess(plan, "premium");
-  const isGraphLocked = !hasAccess(plan, "ultra");
-  const showLockedNotice = requiredPlan !== null && !hasAccess(plan, requiredPlan);
-  const requiredUpgradePlan = upgradePlans.find(
-    (upgradePlan) => upgradePlan.plan === requiredPlan,
-  );
+  )
+  const isScientificLocked = !hasAccess(plan, 'premium')
+  const isGraphLocked = !hasAccess(plan, 'ultra')
+  const showLockedNotice = requiredPlan !== null && !hasAccess(plan, requiredPlan)
+  const requiredUpgradePlan = upgradePlans.find((upgradePlan) => upgradePlan.plan === requiredPlan)
 
   function clear() {
-    setFirstNumber(null);
-    setOperator(null);
-    setCurrentInput("");
-    setResult("0");
-    setLastExpression(null);
+    setFirstNumber(null)
+    setOperator(null)
+    setCurrentInput('')
+    setResult('0')
+    setLastExpression(null)
   }
 
   function pressDigit(digit: string) {
-    if (digit === "." && currentInput.includes(".")) {
-      return;
+    if (digit === '.' && currentInput.includes('.')) {
+      return
     }
     if (operator === null) {
-      setFirstNumber(null);
+      setFirstNumber(null)
     }
-    setCurrentInput(currentInput + digit);
-    setLastExpression(null);
+    setCurrentInput(currentInput + digit)
+    setLastExpression(null)
   }
 
   function pressOperator(nextOperator: Operator) {
-    if (currentInput === "") {
+    if (currentInput === '') {
       if (firstNumber !== null) {
-        setOperator(nextOperator);
+        setOperator(nextOperator)
       }
     } else if (firstNumber !== null && operator !== null) {
-      pressEquals();
-      setOperator(nextOperator);
+      pressEquals()
+      setOperator(nextOperator)
     } else {
-      setFirstNumber(Number(currentInput));
-      setOperator(nextOperator);
-      setCurrentInput("");
+      setFirstNumber(Number(currentInput))
+      setOperator(nextOperator)
+      setCurrentInput('')
     }
-    setLastExpression(null);
+    setLastExpression(null)
   }
 
   function pressEquals() {
-    if (firstNumber === null || operator === null || currentInput === "") {
-      return;
+    if (firstNumber === null || operator === null || currentInput === '') {
+      return
     }
 
-    const secondNumber = Number(currentInput);
-    const expression = `${firstNumber} ${operator} ${secondNumber}`;
-    setLastExpression(expression);
+    const secondNumber = Number(currentInput)
+    const expression = `${firstNumber} ${operator} ${secondNumber}`
+    setLastExpression(expression)
 
     try {
-      const answer = calculate(firstNumber, operator, secondNumber);
-      setResult(String(answer));
-      setFirstNumber(answer);
-      updateHistory(addEntry(history, { expression, result: String(answer) }));
+      const answer = calculate(firstNumber, operator, secondNumber)
+      setResult(String(answer))
+      setFirstNumber(answer)
+      updateHistory(addEntry(history, { expression, result: String(answer) }))
     } catch (error) {
-      setResult(error instanceof Error ? error.message : "Error");
-      setFirstNumber(null);
+      setResult(error instanceof Error ? error.message : 'Error')
+      setFirstNumber(null)
     }
 
-    setOperator(null);
-    setCurrentInput("");
+    setOperator(null)
+    setCurrentInput('')
   }
 
   function updateHistory(entries: HistoryEntry[]) {
-    setHistory(entries);
-    saveHistory(entries);
+    setHistory(entries)
+    saveHistory(entries)
   }
 
   function loadNumber(value: string) {
     if (operator === null) {
-      setFirstNumber(null);
+      setFirstNumber(null)
     }
-    setCurrentInput(value);
-    setLastExpression(null);
+    setCurrentInput(value)
+    setLastExpression(null)
   }
 
   function pressBackspace() {
     if (lastExpression !== null) {
-      setFirstNumber(null);
+      setFirstNumber(null)
     }
-    setCurrentInput(currentInput.slice(0, -1));
-    setLastExpression(null);
+    setCurrentInput(currentInput.slice(0, -1))
+    setLastExpression(null)
   }
 
   function pressButton(button: string) {
-    if (button === "C") {
-      clear();
-    } else if (button === "=") {
-      pressEquals();
-    } else if (button === "Backspace") {
-      pressBackspace();
+    if (button === 'C') {
+      clear()
+    } else if (button === '=') {
+      pressEquals()
+    } else if (button === 'Backspace') {
+      pressBackspace()
     } else if (isOperator(button)) {
-      pressOperator(button);
+      pressOperator(button)
     } else if (/^[0-9.]$/.test(button)) {
-      pressDigit(button);
+      pressDigit(button)
     }
   }
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Enter") {
-        event.preventDefault();
+      if (event.key === 'Enter') {
+        event.preventDefault()
       }
-      pressButton(KEYBOARD_TO_BUTTON[event.key] ?? event.key);
+      pressButton(KEYBOARD_TO_BUTTON[event.key] ?? event.key)
     }
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  });
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  })
 
   const inputText = [firstNumber, operator, currentInput]
-    .filter((part) => part !== null && part !== "")
-    .join(" ");
+    .filter((part) => part !== null && part !== '')
+    .join(' ')
 
   return (
     <main className="calc">
       <nav>
-        <button onClick={() => setActiveTab("calculator")}>Calculator</button>
-        <button
-          onClick={() =>
-            isGraphLocked ? setRequiredPlan("ultra") : setActiveTab("graph")
-          }
-        >
-          Graph {isGraphLocked && "🔒"}
+        <button onClick={() => setActiveTab('calculator')}>Calculator</button>
+        <button onClick={() => (isGraphLocked ? setRequiredPlan('ultra') : setActiveTab('graph'))}>
+          Graph {isGraphLocked && '🔒'}
         </button>
         {availableUpgradePlans.map((upgradePlan) => (
-          <button
-            key={upgradePlan.priceId}
-            onClick={() => startCheckout(upgradePlan.priceId)}
-          >
+          <button key={upgradePlan.priceId} onClick={() => startCheckout(upgradePlan.priceId)}>
             Upgrade {upgradePlan.name}
           </button>
         ))}
@@ -218,24 +197,22 @@ function Calculator({ plan }: { plan: Plan }) {
 
       {showLockedNotice && (
         <p className="locked-notice">
-          Available with {PLAN_NAMES[requiredPlan]}{" "}
+          Available with {PLAN_NAMES[requiredPlan]}{' '}
           <button
             disabled={!requiredUpgradePlan}
-            onClick={() =>
-              requiredUpgradePlan && startCheckout(requiredUpgradePlan.priceId)
-            }
+            onClick={() => requiredUpgradePlan && startCheckout(requiredUpgradePlan.priceId)}
           >
             Upgrade
           </button>
         </p>
       )}
 
-      {activeTab === "graph" && <p>Graph</p>}
+      {activeTab === 'graph' && <p>Graph</p>}
 
-      {activeTab === "calculator" && (
+      {activeTab === 'calculator' && (
         <>
           <div className="display">
-            <div className="input">{lastExpression ?? (inputText || "0")}</div>
+            <div className="input">{lastExpression ?? (inputText || '0')}</div>
             <div className="result">{result}</div>
           </div>
 
@@ -245,9 +222,9 @@ function Calculator({ plan }: { plan: Plan }) {
               {SCIENTIFIC_BUTTONS.map((button) => (
                 <button
                   key={button}
-                  onClick={() => isScientificLocked && setRequiredPlan("premium")}
+                  onClick={() => isScientificLocked && setRequiredPlan('premium')}
                 >
-                  {button} {isScientificLocked && "🔒"}
+                  {button} {isScientificLocked && '🔒'}
                 </button>
               ))}
             </div>
@@ -265,7 +242,7 @@ function Calculator({ plan }: { plan: Plan }) {
         </>
       )}
     </main>
-  );
+  )
 }
 
-export default Calculator;
+export default Calculator

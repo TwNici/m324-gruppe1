@@ -25,7 +25,6 @@ export function power(base: number, exponent: number): number {
 }
 
 export function root(x: number, degree: number): number {
-
   if (degree === 0 || (x < 0 && degree % 2 === 0)) {
     throw new Error('Invalid input')
   }

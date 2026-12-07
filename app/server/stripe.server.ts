@@ -22,7 +22,11 @@ type StripeEvent = { type: string; data: { object: CheckoutSession } }
 const SIGNATURE_TOLERANCE_SECONDS = 300
 const PAYMENT_EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded']
 
-async function stripeRequest<T>(secretKey: string, path: string, body?: URLSearchParams): Promise<T> {
+async function stripeRequest<T>(
+  secretKey: string,
+  path: string,
+  body?: URLSearchParams,
+): Promise<T> {
   const response = await fetch(`https://api.stripe.com/v1${path}`, {
     method: body ? 'POST' : 'GET',
     headers: { Authorization: `Bearer ${secretKey}` },
@@ -43,7 +47,11 @@ async function listPlans(secretKey: string): Promise<Plan[]> {
   return products.data
     .filter((product) => product.default_price?.unit_amount && product.metadata.plan)
     .sort((a, b) => a.default_price!.unit_amount - b.default_price!.unit_amount)
-    .map((product) => ({ name: product.name, priceId: product.default_price!.id, plan: product.metadata.plan! }))
+    .map((product) => ({
+      name: product.name,
+      priceId: product.default_price!.id,
+      plan: product.metadata.plan!,
+    }))
 }
 
 async function getLoggedInEmail(req: IncomingMessage): Promise<string | null> {
@@ -85,7 +93,11 @@ async function createCheckoutSession(
   return session.url
 }
 
-function isValidSignature(payload: string, signatureHeader: string, webhookSecret: string): boolean {
+function isValidSignature(
+  payload: string,
+  signatureHeader: string,
+  webhookSecret: string,
+): boolean {
   const parts = new URLSearchParams(signatureHeader.replaceAll(',', '&'))
   const timestamp = parts.get('t') ?? ''
   const ageInSeconds = Date.now() / 1000 - Number(timestamp)
@@ -119,7 +131,12 @@ async function handleWebhook(req: IncomingMessage, webhookSecret: string, usersF
   const session = event.data.object
   const email = session.customer_details?.email
   const plan = session.metadata?.plan
-  if (!PAYMENT_EVENTS.includes(event.type) || session.payment_status !== 'paid' || !email || !plan) {
+  if (
+    !PAYMENT_EVENTS.includes(event.type) ||
+    session.payment_status !== 'paid' ||
+    !email ||
+    !plan
+  ) {
     return
   }
   if (!updateUserPlan(usersFile, email, plan)) {

@@ -4,7 +4,7 @@ import { getPurchasedPlan, waitForPlan } from './services/stripe.service.ts'
 import Calculator from './components/Calculator.tsx'
 import LoginPage from './components/LoginPage.tsx'
 import RegisterPage from './components/RegisterPage.tsx'
-import type { User } from './services/auth.service.ts'
+import { getCurrentUser, logout, type User } from './services/auth.service.ts'
 import './App.css'
 
 type Page = 'calculator' | 'login' | 'register'
@@ -17,6 +17,10 @@ function pageFromHash(): Page {
 function App() {
   const [page, setPage] = useState<Page>(pageFromHash)
   const [user, setUser] = useState<User | null>(null)
+
+  useEffect(() => {
+    getCurrentUser().then(setUser)
+  }, [])
 
   useEffect(() => {
     const handleHashChange = () => setPage(pageFromHash())
@@ -36,6 +40,11 @@ function App() {
     window.location.hash = ''
   }
 
+  async function handleLogout() {
+    await logout()
+    setUser(null)
+  }
+
   if (page === 'login') {
     return <LoginPage onLogin={handleLogin} />
   }
@@ -48,7 +57,13 @@ function App() {
   return (
     <>
       <header className="account">
-        {user ? user.email : <a href="#login">Login</a>}
+        {user ? (
+          <>
+            {user.email} <button onClick={handleLogout}>Logout</button>
+          </>
+        ) : (
+          <a href="#login">Login</a>
+        )}
       </header>
       <Calculator plan={plan} />
     </>
