@@ -76,8 +76,14 @@ async function registerUser(users: User[], email: unknown, password: unknown): P
 
 async function loginUser(users: User[], email: unknown, password: unknown): Promise<User> {
   const user =
-    typeof email === 'string' ? users.find((existingUser) => existingUser.email === email.trim().toLowerCase()) : undefined
-  if (!user || typeof password !== 'string' || !(await verifyPassword(password, user.passwordHash))) {
+    typeof email === 'string'
+      ? users.find((existingUser) => existingUser.email === email.trim().toLowerCase())
+      : undefined
+  if (
+    !user ||
+    typeof password !== 'string' ||
+    !(await verifyPassword(password, user.passwordHash))
+  ) {
     throw new AuthError(401, 'Wrong e-mail or password')
   }
   return user
@@ -146,7 +152,9 @@ export function authPlugin(usersFile: string): Plugin {
       }
     } catch (error) {
       const isAuthError = error instanceof AuthError
-      sendJson(res, isAuthError ? error.status : 400, { error: isAuthError ? error.message : 'Invalid request' })
+      sendJson(res, isAuthError ? error.status : 400, {
+        error: isAuthError ? error.message : 'Invalid request',
+      })
     }
   }
 
