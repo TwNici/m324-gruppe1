@@ -7,7 +7,7 @@ import {
   startCheckout,
   type Plan as UpgradePlan,
 } from "../services/stripe.service.ts";
-import { hasAccess, type Plan } from "../plan.ts";
+import { hasAccess, PLAN_NAMES, type Plan } from "../plan.ts";
 import History from "./History.tsx";
 import "./Calculator.css";
 
@@ -68,6 +68,7 @@ function Calculator({ plan }: { plan: Plan }) {
   const [lastExpression, setLastExpression] = useState<string | null>(null);
   const [upgradePlans, setUpgradePlans] = useState<UpgradePlan[]>([]);
   const [history, setHistory] = useState<HistoryEntry[]>(loadHistory);
+  const [requiredPlan, setRequiredPlan] = useState<Plan | null>(null);
 
   useEffect(() => {
     getPlans().then(setUpgradePlans);
@@ -76,6 +77,10 @@ function Calculator({ plan }: { plan: Plan }) {
   const isFreeUser = plan === "free";
   const isScientificLocked = !hasAccess(plan, "premium");
   const isGraphLocked = !hasAccess(plan, "ultra");
+  const showLockedNotice = requiredPlan !== null && !hasAccess(plan, requiredPlan);
+  const requiredUpgradePlan = upgradePlans.find(
+    (upgradePlan) => upgradePlan.plan === requiredPlan,
+  );
 
   function clear() {
     setFirstNumber(null);
@@ -190,7 +195,11 @@ function Calculator({ plan }: { plan: Plan }) {
     <main className="calc">
       <nav>
         <button onClick={() => setActiveTab("calculator")}>Calculator</button>
-        <button disabled={isGraphLocked} onClick={() => setActiveTab("graph")}>
+        <button
+          onClick={() =>
+            isGraphLocked ? setRequiredPlan("ultra") : setActiveTab("graph")
+          }
+        >
           Graph {isGraphLocked && "🔒"}
         </button>
         {isFreeUser &&
@@ -206,6 +215,20 @@ function Calculator({ plan }: { plan: Plan }) {
 
       {isPaymentSuccessful() && <p>Payment successful!</p>}
 
+      {showLockedNotice && (
+        <p className="locked-notice">
+          Available with {PLAN_NAMES[requiredPlan]}{" "}
+          <button
+            disabled={!requiredUpgradePlan}
+            onClick={() =>
+              requiredUpgradePlan && startCheckout(requiredUpgradePlan.priceId)
+            }
+          >
+            Upgrade
+          </button>
+        </p>
+      )}
+
       {activeTab === "graph" && <p>Graph</p>}
 
       {activeTab === "calculator" && (
@@ -219,7 +242,10 @@ function Calculator({ plan }: { plan: Plan }) {
             <summary>Scientific</summary>
             <div className="grid">
               {SCIENTIFIC_BUTTONS.map((button) => (
-                <button key={button} disabled={isScientificLocked}>
+                <button
+                  key={button}
+                  onClick={() => isScientificLocked && setRequiredPlan("premium")}
+                >
                   {button} {isScientificLocked && "🔒"}
                 </button>
               ))}

@@ -3,9 +3,13 @@ import type { IncomingMessage } from 'node:http'
 import { loadEnv, type Connect, type Plugin } from 'vite'
 import { updateUserPlan } from './auth.server.ts'
 
-export type Plan = { name: string; priceId: string }
+export type Plan = { name: string; priceId: string; plan: string }
 
-type StripeProduct = { name: string; default_price: { id: string; unit_amount: number } | null }
+type StripeProduct = {
+  name: string
+  metadata: { plan?: string }
+  default_price: { id: string; unit_amount: number } | null
+}
 
 type CheckoutSession = {
   payment_status: string
@@ -37,9 +41,9 @@ async function listPlans(secretKey: string): Promise<Plan[]> {
     '/products?active=true&expand[]=data.default_price',
   )
   return products.data
-    .filter((product) => product.default_price?.unit_amount)
+    .filter((product) => product.default_price?.unit_amount && product.metadata.plan)
     .sort((a, b) => a.default_price!.unit_amount - b.default_price!.unit_amount)
-    .map((product) => ({ name: product.name, priceId: product.default_price!.id }))
+    .map((product) => ({ name: product.name, priceId: product.default_price!.id, plan: product.metadata.plan! }))
 }
 
 async function createCheckoutSession(secretKey: string, priceId: string, origin: string): Promise<string> {

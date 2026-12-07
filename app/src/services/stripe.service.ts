@@ -1,4 +1,4 @@
-export type Plan = { name: string; priceId: string };
+export type Plan = { name: string; priceId: string; plan: string };
 
 export async function getPlans(): Promise<Plan[]> {
   const response = await fetch("/api/stripe/plans");
