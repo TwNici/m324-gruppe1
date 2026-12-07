@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { calculate, type Operator } from '../calculator.ts'
+import { calculate, cos, sin, tan, type AngleMode, type Operator } from '../calculator.ts'
 import { addEntry, loadHistory, saveHistory, type HistoryEntry } from '../history.ts'
 import {
   getPlans,
@@ -34,7 +34,11 @@ const KEYPAD_BUTTONS = [
 
 const SCIENTIFIC_BUTTONS = ['sin', 'cos', 'tan', '√', 'x²', 'xʸ', 'ʸ√x', 'x!', 'RAD/DEG']
 
-const PREMIUM_BUTTONS = ['xʸ', 'ʸ√x', 'x!']
+const PREMIUM_BUTTONS = ['sin', 'cos', 'tan', 'xʸ', 'ʸ√x', 'x!', 'RAD/DEG']
+
+const TRIG_FUNCTIONS = { sin, cos, tan }
+
+const ANGLE_MODE_KEY = 'blayt-angle-mode'
 
 const OPERATORS: Operator[] = ['+', '-', '×', '÷']
 
@@ -59,6 +63,9 @@ function Calculator({ plan }: { plan: Plan }) {
   const [lastExpression, setLastExpression] = useState<string | null>(null)
   const [upgradePlans, setUpgradePlans] = useState<UpgradePlan[]>([])
   const [history, setHistory] = useState<HistoryEntry[]>(loadHistory)
+  const [angleMode, setAngleMode] = useState<AngleMode>(() =>
+    localStorage.getItem(ANGLE_MODE_KEY) === 'RAD' ? 'RAD' : 'DEG',
+  )
 
   useEffect(() => {
     getPlans().then(setUpgradePlans)
@@ -138,6 +145,44 @@ function Calculator({ plan }: { plan: Plan }) {
     setLastExpression(null)
   }
 
+  function toggleAngleMode() {
+    const nextMode = angleMode === 'DEG' ? 'RAD' : 'DEG'
+    setAngleMode(nextMode)
+    localStorage.setItem(ANGLE_MODE_KEY, nextMode)
+  }
+
+  function pressTrig(name: keyof typeof TRIG_FUNCTIONS) {
+    const value =
+      currentInput !== '' ? Number(currentInput) : operator === null ? firstNumber : null
+    if (value === null) {
+      return
+    }
+
+    const trigText = `${name}(${value})`
+    const expression =
+      operator !== null && firstNumber !== null
+        ? `${firstNumber} ${operator} ${trigText}`
+        : trigText
+    setLastExpression(expression)
+
+    try {
+      const trigResult = TRIG_FUNCTIONS[name](value, angleMode)
+      const answer =
+        operator !== null && firstNumber !== null
+          ? calculate(firstNumber, operator, trigResult)
+          : trigResult
+      setResult(String(answer))
+      setFirstNumber(answer)
+      updateHistory(addEntry(history, { expression, result: String(answer) }))
+    } catch (error) {
+      setResult(error instanceof Error ? error.message : 'Error')
+      setFirstNumber(null)
+    }
+
+    setOperator(null)
+    setCurrentInput('')
+  }
+
   function pressBackspace() {
     if (lastExpression !== null) {
       setFirstNumber(null)
@@ -157,6 +202,10 @@ function Calculator({ plan }: { plan: Plan }) {
       pressOperator(button)
     } else if (/^[0-9.]$/.test(button)) {
       pressDigit(button)
+    } else if (button === 'sin' || button === 'cos' || button === 'tan') {
+      pressTrig(button)
+    } else if (button === 'RAD/DEG') {
+      toggleAngleMode()
     }
   }
 
@@ -199,7 +248,9 @@ function Calculator({ plan }: { plan: Plan }) {
         <>
           <div className="display">
             <div className="input">{lastExpression ?? (inputText || '0')}</div>
-            <div className="result">{result}</div>
+            <div className="result">
+              <span className="mode">{angleMode}</span> {result}
+            </div>
           </div>
 
           <details open>
@@ -209,7 +260,12 @@ function Calculator({ plan }: { plan: Plan }) {
                 const isLocked = isFreeUser && PREMIUM_BUTTONS.includes(button)
 
                 return (
-                  <button key={button} disabled={isLocked}>
+                  <button
+                    key={button}
+                    disabled={isLocked}
+                    title={isLocked ? 'Upgrade to Premium to unlock' : undefined}
+                    onClick={() => pressButton(button)}
+                  >
                     {button} {isLocked && '🔒'}
                   </button>
                 )
