@@ -10,6 +10,13 @@ cd app && npm install && npm run dev
 cd app && npm run lint
 ```
 
+## Docker
+```
+docker build -t blayt ./app
+docker run -d --name blayt -p 8080:80 --env-file .env -v blayt-data:/app/data blayt
+```
+App läuft auf http://localhost:8080 · Stripe-Keys kommen aus `.env` · Konten bleiben im Volume `blayt-data`
+
 ## Funktionen
 Unser Taschenrechner beherrscht die vier Grundrechenarten: 
 - Addition 
