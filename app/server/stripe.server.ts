@@ -4,7 +4,11 @@ export type Plan = { name: string; priceId: string }
 
 type StripeProduct = { name: string; default_price: { id: string; unit_amount: number } | null }
 
-async function stripeRequest<T>(secretKey: string, path: string, body?: URLSearchParams): Promise<T> {
+async function stripeRequest<T>(
+  secretKey: string,
+  path: string,
+  body?: URLSearchParams,
+): Promise<T> {
   const response = await fetch(`https://api.stripe.com/v1${path}`, {
     method: body ? 'POST' : 'GET',
     headers: { Authorization: `Bearer ${secretKey}` },
@@ -28,7 +32,11 @@ async function listPlans(secretKey: string): Promise<Plan[]> {
     .map((product) => ({ name: product.name, priceId: product.default_price!.id }))
 }
 
-async function createCheckoutSession(secretKey: string, priceId: string, origin: string): Promise<string> {
+async function createCheckoutSession(
+  secretKey: string,
+  priceId: string,
+  origin: string,
+): Promise<string> {
   const session = await stripeRequest<{ url: string }>(
     secretKey,
     '/checkout/sessions',
@@ -54,7 +62,11 @@ export function stripePlugin(envDir: string): Plugin {
         res.end(JSON.stringify(await listPlans(secretKey)))
       } else if (url.pathname === '/checkout') {
         const priceId = url.searchParams.get('price') ?? ''
-        const checkoutUrl = await createCheckoutSession(secretKey, priceId, `http://${req.headers.host}`)
+        const checkoutUrl = await createCheckoutSession(
+          secretKey,
+          priceId,
+          `http://${req.headers.host}`,
+        )
         res.writeHead(303, { Location: checkoutUrl }).end()
       } else {
         next()
