@@ -152,17 +152,35 @@ function Calculator({ plan }: { plan: Plan }) {
   }
 
   function pressTrig(name: keyof typeof TRIG_FUNCTIONS) {
-    if (currentInput === '') {
+    const value =
+      currentInput !== '' ? Number(currentInput) : operator === null ? firstNumber : null
+    if (value === null) {
       return
     }
+
+    const trigText = `${name}(${value})`
+    const expression =
+      operator !== null && firstNumber !== null
+        ? `${firstNumber} ${operator} ${trigText}`
+        : trigText
+    setLastExpression(expression)
+
     try {
-      const answer = TRIG_FUNCTIONS[name](Number(currentInput), angleMode)
+      const trigResult = TRIG_FUNCTIONS[name](value, angleMode)
+      const answer =
+        operator !== null && firstNumber !== null
+          ? calculate(firstNumber, operator, trigResult)
+          : trigResult
       setResult(String(answer))
-      setCurrentInput(String(answer))
+      setFirstNumber(answer)
+      updateHistory(addEntry(history, { expression, result: String(answer) }))
     } catch (error) {
       setResult(error instanceof Error ? error.message : 'Error')
-      setCurrentInput('')
+      setFirstNumber(null)
     }
+
+    setOperator(null)
+    setCurrentInput('')
   }
 
   function pressBackspace() {
