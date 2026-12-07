@@ -7,7 +7,7 @@ import {
   startCheckout,
   type Plan as UpgradePlan,
 } from "../services/stripe.service.ts";
-import { hasAccess, PLAN_NAMES, type Plan } from "../plan.ts";
+import { hasAccess, PLAN_NAMES, toPlan, type Plan } from "../plan.ts";
 import History from "./History.tsx";
 import "./Calculator.css";
 
@@ -74,7 +74,9 @@ function Calculator({ plan }: { plan: Plan }) {
     getPlans().then(setUpgradePlans);
   }, []);
 
-  const isFreeUser = plan === "free";
+  const availableUpgradePlans = upgradePlans.filter(
+    (upgradePlan) => !hasAccess(plan, toPlan(upgradePlan.plan)),
+  );
   const isScientificLocked = !hasAccess(plan, "premium");
   const isGraphLocked = !hasAccess(plan, "ultra");
   const showLockedNotice = requiredPlan !== null && !hasAccess(plan, requiredPlan);
@@ -202,15 +204,14 @@ function Calculator({ plan }: { plan: Plan }) {
         >
           Graph {isGraphLocked && "🔒"}
         </button>
-        {isFreeUser &&
-          upgradePlans.map((upgradePlan) => (
-            <button
-              key={upgradePlan.priceId}
-              onClick={() => startCheckout(upgradePlan.priceId)}
-            >
-              Upgrade {upgradePlan.name}
-            </button>
-          ))}
+        {availableUpgradePlans.map((upgradePlan) => (
+          <button
+            key={upgradePlan.priceId}
+            onClick={() => startCheckout(upgradePlan.priceId)}
+          >
+            Upgrade {upgradePlan.name}
+          </button>
+        ))}
       </nav>
 
       {isPaymentSuccessful() && <p>Payment successful!</p>}
