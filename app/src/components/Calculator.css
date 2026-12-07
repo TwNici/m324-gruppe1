@@ -21,3 +21,15 @@
 .grid button {
   padding: 12px;
 }
+
+.history ol {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 8px;
+}
+
+.history li button {
+  width: 100%;
+  padding: 8px;
+  text-align: right;
+}
