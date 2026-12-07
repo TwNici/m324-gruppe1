@@ -37,6 +37,17 @@ function saveUsers(usersFile: string, users: User[]) {
   writeFileSync(usersFile, JSON.stringify(users, null, 2))
 }
 
+export function updateUserPlan(usersFile: string, email: string, plan: string): boolean {
+  const users = loadUsers(usersFile)
+  const user = users.find((existingUser) => existingUser.email === email.trim().toLowerCase())
+  if (!user) {
+    return false
+  }
+  user.plan = plan
+  saveUsers(usersFile, users)
+  return true
+}
+
 async function registerUser(users: User[], email: unknown, password: unknown): Promise<User> {
   if (typeof email !== 'string' || !EMAIL_PATTERN.test(email.trim())) {
     throw new AuthError(400, 'Invalid e-mail')
@@ -63,8 +74,6 @@ async function readJsonBody(req: IncomingMessage): Promise<Record<string, unknow
 }
 
 export function authPlugin(usersFile: string): Plugin {
-  const users = loadUsers(usersFile)
-
   const handler: Connect.NextHandleFunction = async (req, res, next) => {
     const url = new URL(req.url ?? '', 'http://localhost')
     if (url.pathname !== '/register' || req.method !== 'POST') {
@@ -74,6 +83,7 @@ export function authPlugin(usersFile: string): Plugin {
     res.setHeader('Content-Type', 'application/json')
     try {
       const { email, password } = await readJsonBody(req)
+      const users = loadUsers(usersFile)
       const user = await registerUser(users, email, password)
       saveUsers(usersFile, users)
       res.statusCode = 201
