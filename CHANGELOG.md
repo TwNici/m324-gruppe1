@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.0](https://github.com/TwNici/m324-gruppe1/compare/v1.0.0...v1.1.0) (2026-12-07)
+
+
+### Features
+
+* **auth:** [#29](https://github.com/TwNici/m324-gruppe1/issues/29) Added register service ([e362ee3](https://github.com/TwNici/m324-gruppe1/commit/e362ee3efe0a1b91a7c3cc4b640c3b7a4aacc570))
+* **auth:** [#29](https://github.com/TwNici/m324-gruppe1/issues/29) Added register service ([a428878](https://github.com/TwNici/m324-gruppe1/commit/a428878fdf12fea5151f5ca34002ace51978ff1a))
+* **calc:** [#26](https://github.com/TwNici/m324-gruppe1/issues/26) Added factorial function ([6e969f7](https://github.com/TwNici/m324-gruppe1/commit/6e969f7edcf918bf2ae80ed900f2d928f6b17c50))
+* **calc:** [#26](https://github.com/TwNici/m324-gruppe1/issues/26) Added factorial function ([b14d466](https://github.com/TwNici/m324-gruppe1/commit/b14d4668fcff7f0dcd4278e46f4f3b05579d2b71))
+
 ## 1.0.0 (2026-11-30)
 
 
