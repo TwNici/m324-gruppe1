@@ -38,9 +38,7 @@ function App() {
 
   return (
     <>
-      <header className="account">
-        {user ? user.email : <a href="#login">Login</a>}
-      </header>
+      <header className="account">{user ? user.email : <a href="#login">Login</a>}</header>
       <Calculator plan={plan} />
     </>
   )
