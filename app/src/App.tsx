@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { toPlan } from './plan.ts'
 import Calculator from './components/Calculator.tsx'
 import LoginPage from './components/LoginPage.tsx'
 import RegisterPage from './components/RegisterPage.tsx'
@@ -34,7 +35,7 @@ function App() {
     return <RegisterPage />
   }
 
-  const plan = user?.plan === 'premium' || user?.plan === 'ultra' ? user.plan : 'free'
+  const plan = toPlan(user?.plan)
 
   return (
     <>

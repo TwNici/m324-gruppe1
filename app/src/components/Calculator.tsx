@@ -7,10 +7,9 @@ import {
   startCheckout,
   type Plan as UpgradePlan,
 } from "../services/stripe.service.ts";
+import { hasAccess, type Plan } from "../plan.ts";
 import History from "./History.tsx";
 import "./Calculator.css";
-
-type Plan = "free" | "premium" | "ultra";
 
 const KEYPAD_BUTTONS = [
   "7",
@@ -44,8 +43,6 @@ const SCIENTIFIC_BUTTONS = [
   "RAD/DEG",
 ];
 
-const PREMIUM_BUTTONS = ["xʸ", "ʸ√x", "x!"];
-
 const OPERATORS: Operator[] = ["+", "-", "×", "÷"];
 
 const KEYBOARD_TO_BUTTON: Record<string, string> = {
@@ -77,7 +74,8 @@ function Calculator({ plan }: { plan: Plan }) {
   }, []);
 
   const isFreeUser = plan === "free";
-  const isUltraUser = plan === "ultra";
+  const isScientificLocked = !hasAccess(plan, "premium");
+  const isGraphLocked = !hasAccess(plan, "ultra");
 
   function clear() {
     setFirstNumber(null);
@@ -192,8 +190,8 @@ function Calculator({ plan }: { plan: Plan }) {
     <main className="calc">
       <nav>
         <button onClick={() => setActiveTab("calculator")}>Calculator</button>
-        <button disabled={!isUltraUser} onClick={() => setActiveTab("graph")}>
-          Graph {!isUltraUser && "🔒"}
+        <button disabled={isGraphLocked} onClick={() => setActiveTab("graph")}>
+          Graph {isGraphLocked && "🔒"}
         </button>
         {isFreeUser &&
           upgradePlans.map((upgradePlan) => (
@@ -220,15 +218,11 @@ function Calculator({ plan }: { plan: Plan }) {
           <details open>
             <summary>Scientific</summary>
             <div className="grid">
-              {SCIENTIFIC_BUTTONS.map((button) => {
-                const isLocked = isFreeUser && PREMIUM_BUTTONS.includes(button);
-
-                return (
-                  <button key={button} disabled={isLocked}>
-                    {button} {isLocked && "🔒"}
-                  </button>
-                );
-              })}
+              {SCIENTIFIC_BUTTONS.map((button) => (
+                <button key={button} disabled={isScientificLocked}>
+                  {button} {isScientificLocked && "🔒"}
+                </button>
+              ))}
             </div>
           </details>
 
