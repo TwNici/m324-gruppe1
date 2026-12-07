@@ -1,0 +1,36 @@
+.auth {
+  max-width: 320px;
+  margin: 16px auto;
+  padding: 0 16px;
+}
+
+.auth form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.auth input {
+  padding: 8px;
+  font-size: 16px;
+}
+
+.auth button {
+  padding: 12px;
+}
+
+.auth .field-error,
+.auth .form-error {
+  color: #c00;
+  font-size: 14px;
+}
+
+.auth .form-success {
+  color: #070;
+}

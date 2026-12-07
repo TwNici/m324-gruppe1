@@ -1,14 +1,22 @@
 export type User = { email: string; plan: string }
 
-export async function register(email: string, password: string): Promise<User> {
-  const response = await fetch('/api/auth/register', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+async function postAuth(path: string, email: string, password: string): Promise<User> {
+  const response = await fetch(`/api/auth${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
-  })
-  const data = await response.json()
-  if (!response.ok) {
-    throw new Error(data.error)
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    throw new Error(data?.error ?? "Something went wrong, please try again");
   }
   return data
+}
+
+export function register(email: string, password: string): Promise<User> {
+  return postAuth("/register", email, password);
+}
+
+export function login(email: string, password: string): Promise<User> {
+  return postAuth("/login", email, password);
 }

@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/TwNici/m324-gruppe1/compare/v1.1.0...v1.2.0) (2026-12-07)
+
+
+### Features
+
+* **auth:** [#28](https://github.com/TwNici/m324-gruppe1/issues/28) Added login and register pages ([f07684d](https://github.com/TwNici/m324-gruppe1/commit/f07684d40a0c2991c35465508a3a8685cf46eaec))
+* **auth:** [#28](https://github.com/TwNici/m324-gruppe1/issues/28) Added login and register pages ([8e7f300](https://github.com/TwNici/m324-gruppe1/commit/8e7f30012c86da4515e412003303b7992fcade04))
+* **calc:** [#22](https://github.com/TwNici/m324-gruppe1/issues/22) Added sin, cos and tan functions ([6a96a89](https://github.com/TwNici/m324-gruppe1/commit/6a96a896a67d501c75ec1283b06b8445ec6bc748))
+* **calc:** [#22](https://github.com/TwNici/m324-gruppe1/issues/22) Added sin, cos and tan functions ([c87e0a0](https://github.com/TwNici/m324-gruppe1/commit/c87e0a05d47a19aa41f4ad7e16014cb7c4bbf204))
+* **ui:** [#19](https://github.com/TwNici/m324-gruppe1/issues/19) Added calculation history ([3b9fe61](https://github.com/TwNici/m324-gruppe1/commit/3b9fe616e5521abbda862e5a52c60cf4ba53b5ea))
+* **ui:** [#19](https://github.com/TwNici/m324-gruppe1/issues/19) Added calculation history ([b4195bb](https://github.com/TwNici/m324-gruppe1/commit/b4195bb4d0cfd14a76c6fae90faa2ba2e1d968b4))
+
 ## [1.1.0](https://github.com/TwNici/m324-gruppe1/compare/v1.0.0...v1.1.0) (2026-12-07)
 
 
