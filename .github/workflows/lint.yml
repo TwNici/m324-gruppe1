@@ -27,3 +27,6 @@ jobs:
         run: npm ci
       - name: Lint
         run: npx --prefix app oxlint --format github app
+      - name: Check format
+        working-directory: app
+        run: npm run format:check

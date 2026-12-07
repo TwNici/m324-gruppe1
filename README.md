@@ -10,6 +10,12 @@ cd app && npm install && npm run dev
 cd app && npm run lint
 ```
 
+## Format
+```
+cd app && npm run format:check
+cd app && npm run format
+```
+
 ## Docker
 ```
 docker build -t blayt ./app
