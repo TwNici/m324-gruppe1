@@ -78,7 +78,7 @@ async function createCheckoutSession(
       'line_items[0][quantity]': '1',
       'metadata[plan]': plan,
       customer_email: email,
-      success_url: `${origin}/?payment=success`,
+      success_url: `${origin}/?payment=success&plan=${encodeURIComponent(plan)}`,
       cancel_url: `${origin}/`,
     }),
   )

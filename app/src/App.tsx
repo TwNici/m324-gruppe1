@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { toPlan } from './plan.ts'
+import { getPurchasedPlan, waitForPlan } from './services/stripe.service.ts'
 import Calculator from './components/Calculator.tsx'
 import LoginPage from './components/LoginPage.tsx'
 import RegisterPage from './components/RegisterPage.tsx'
@@ -21,6 +22,13 @@ function App() {
     const handleHashChange = () => setPage(pageFromHash())
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
+  }, [])
+
+  useEffect(() => {
+    const purchasedPlan = getPurchasedPlan()
+    if (purchasedPlan) {
+      waitForPlan(purchasedPlan).then((upgradedUser) => upgradedUser && setUser(upgradedUser))
+    }
   }, [])
 
   function handleLogin(loggedInUser: User) {
